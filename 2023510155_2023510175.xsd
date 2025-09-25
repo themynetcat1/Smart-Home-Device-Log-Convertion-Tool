@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:simpleType name="deviceIDType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Z]{3}[0-9]{4}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="firmwareVerType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="(v[0-9]+\.[0-9]+\.[0-9]+)?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="alertLevelType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="(LOW|MEDIUM|HIGH|CRITICAL)?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="batteryType">
+        <xs:restriction base="xs:int">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="humidityType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="([0-9]{1,3})?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="temperatureType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="(-?[0-9]+(\.[0-9]+)?)?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="eventCodeValueType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="([0-9]{1,3})?"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="smartlogs">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="entry" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+
+                            <xs:element name="device">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="device_id" type="deviceIDType"/> 
+                                        <xs:element name="location" type="xs:string" minOccurs="0"/>
+                                        <xs:element name="firmware_ver" type="firmwareVerType" minOccurs="0"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="metrics">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="temperature" type="temperatureType" minOccurs="0"/>
+                                        <xs:element name="humidity" type="humidityType" minOccurs="0"/>
+                                        <xs:element name="battery" type="batteryType"/> 
+                                    </xs:sequence>
+                                    <xs:attribute name="status" type="xs:string" use="optional"/>
+                                    <xs:attribute name="alert_level" type="alertLevelType" use="optional"/>
+                                </xs:complexType>
+                            </xs:element>
+                            <xs:element name="timestamp" type="xs:string" minOccurs="0"/>
+                            <xs:element name="event_code" minOccurs="0">
+                                <xs:complexType>
+                                    <xs:simpleContent>
+                                        <xs:extension base="eventCodeValueType">
+                                            <xs:attribute name="hexBig" type="xs:string" use="optional"/>
+                                            <xs:attribute name="hexLittle" type="xs:string" use="optional"/>
+                                            <xs:attribute name="decimal" type="xs:string" use="optional"/>
+                                        </xs:extension>
+                                    </xs:simpleContent>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="id" type="xs:int" use="required"/>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>
